@@ -1,19 +1,28 @@
+# Default values for hadoop.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
 image:
   repository: farberg/apache-hadoop
   tag: 3.4.1
   pullPolicy: IfNotPresent
 
+# A list of image pull secrets to be used for pulling the main container image.
+# For example:
+# imagePullSecrets:
+#   - name: my-registry-secret
+#   - name: another-registry-secret
+imagePullSecrets: []
+
 # The version of the hadoop libraries being used in the image.
 hadoopVersion: 3.4.1
-logLevel: INFO
 
-# Select antiAffinity as either hard or soft, default is soft
-antiAffinity: "soft"
+# Select antiAffinity as either hard or soft, default is hard
+antiAffinity: "hard"
 
 hdfs:
   nameNode:
     pdbMinAvailable: 1
-
     resources:
       requests:
         memory: "256Mi"
@@ -48,26 +57,19 @@ hdfs:
 yarn:
   resourceManager:
     pdbMinAvailable: 1
-
     resources:
       requests:
         memory: "256Mi"
         cpu: "10m"
       limits:
         memory: "2048Mi"
-        cpu: "2000m"
+        cpu: "1000m"
 
   nodeManager:
     pdbMinAvailable: 1
-
-    # The number of YARN NodeManager instances.
     replicas: 1
-
-    # Create statefulsets in parallel (K8S 1.7+)
+    # Create all nodeManager statefulset pods in parallel (K8s 1.7+)
     parallelCreate: false
-
-    # CPU and memory resources allocated to each node manager pod.
-    # This should be tuned to fit your workload.
     resources:
       requests:
         memory: "2048Mi"
@@ -79,12 +81,26 @@ yarn:
 persistence:
   nameNode:
     enabled: false
-    storageClass: "-"
+    # hadoop data Persistent Volume Storage Class
+    # If defined, storageClassName: <storageClass>
+    # If set to "-", storageClassName: "", which disables dynamic provisioning
+    # If undefined (the default) or set to null, no storageClassName spec is
+    #   set, choosing the default provisioner.  (gp2 on AWS, standard on
+    #   GKE, AWS & OpenStack)
+    #
+    # storageClass: "-"
     accessMode: ReadWriteOnce
     size: 50Gi
 
   dataNode:
     enabled: false
-    storageClass: "-"
+    # hadoop data Persistent Volume Storage Class
+    # If defined, storageClassName: <storageClass>
+    # If set to "-", storageClassName: "", which disables dynamic provisioning
+    # If undefined (the default) or set to null, no storageClassName spec is
+    #   set, choosing the default provisioner.  (gp2 on AWS, standard on
+    #   GKE, AWS & OpenStack)
+    #
+    # storageClass: "-"
     accessMode: ReadWriteOnce
     size: 200Gi

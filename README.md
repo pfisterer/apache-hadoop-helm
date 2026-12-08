@@ -11,9 +11,7 @@ This chart is primarily intended to be used for YARN and MapReduce job execution
 
 ## Installing the Chart
 
-### Option 1: Install from the Helm Repository (Kubernetes < 1.25)
-
-To install the chart with the release name `hadoop` using Helm 3:
+To install the chart with the release name `hadoop`:
 
 ```bash
 helm repo add pfisterer-hadoop https://pfisterer.github.io/apache-hadoop-helm/
@@ -21,24 +19,7 @@ helm repo update
 helm install hadoop pfisterer-hadoop/hadoop
 ```
 
-### Option 2: Install from Source on Modern Kubernetes (Kubernetes $\ge$ 1.25)
-
-Because the upstream chart defines `PodDisruptionBudget` resources using the deprecated `policy/v1beta1` API (removed in Kubernetes 1.25+), clone the chart locally and patch the API version to `policy/v1` before installing:
-
-```bash
-git clone https://github.com/pfisterer/apache-hadoop-helm.git
-cd apache-hadoop-helm
-
-# Linux (GNU sed):
-sed -i 's|policy/v1beta1|policy/v1|g' templates/*.yaml
-
-# macOS (BSD sed):
-# sed -i '' 's|policy/v1beta1|policy/v1|g' templates/*.yaml
-
-helm install hadoop .
-```
-
-*(Note: When installed with the release name `hadoop`, pod and service names are prefixed with `hadoop-hadoop-`, e.g., `hadoop-hadoop-yarn-rm-0`.)*
+*(Note: When installed with the release name `hadoop`, Kubernetes pods and services are prefixed with `hadoop-hadoop-`, e.g., `hadoop-hadoop-yarn-rm-0`.)*
 
 ## Configuration
 
@@ -49,6 +30,7 @@ The following table lists the configurable parameters of the Hadoop chart and th
 | `image.repository`                     | Hadoop image                                                   | `farberg/apache-hadoop`                                           |
 | `image.tag`                            | Hadoop image tag                                               | `3.4.1`                                                           |
 | `image.pullPolicy`                     | Pull policy for the images                                     | `IfNotPresent`                                                    |
+| `imagePullSecrets`                     | Image pull secrets for private container registries            | `[]`                                                              |
 | `hadoopVersion`                        | Version of Hadoop libraries being used                         | `3.4.1`                                                           |
 | `antiAffinity`                         | Pod anti-affinity, `hard` or `soft`                            | `hard`                                                            |
 | `hdfs.nameNode.pdbMinAvailable`        | PDB for HDFS NameNode                                          | `1`                                                               |

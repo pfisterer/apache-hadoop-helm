@@ -8,9 +8,9 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/component: yarn-rm
 spec:
+  minAvailable: {{ .Values.yarn.resourceManager.pdbMinAvailable }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "hadoop.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
       app.kubernetes.io/component: yarn-rm
-  minAvailable: {{ .Values.yarn.resourceManager.pdbMinAvailable }}
