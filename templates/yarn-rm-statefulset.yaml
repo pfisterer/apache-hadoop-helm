@@ -63,6 +63,14 @@ spec:
            - "-d"
         resources:
 {{ toYaml .Values.yarn.resourceManager.resources | indent 10 }}
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8088
+          initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold }}
         readinessProbe:
           httpGet:
             path: /cluster

@@ -66,6 +66,14 @@ spec:
            - "-d"
         resources:
 {{ toYaml .Values.yarn.nodeManager.resources | indent 10 }}
+        startupProbe:
+          httpGet:
+            path: /node
+            port: 8042
+          initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold }}
         readinessProbe:
           httpGet:
             path: /node

@@ -60,6 +60,14 @@ spec:
         - "-d"
         resources:
 {{ toYaml .Values.hdfs.nameNode.resources | indent 10 }}
+        startupProbe:
+          httpGet:
+            path: /
+            port: 9870
+          initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold }}
         readinessProbe:
           httpGet:
             path: /

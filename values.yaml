@@ -104,3 +104,18 @@ persistence:
     # storageClass: "-"
     accessMode: ReadWriteOnce
     size: 200Gi
+
+probes:
+  startup:
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 30
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 10
+  liveness:
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 10
