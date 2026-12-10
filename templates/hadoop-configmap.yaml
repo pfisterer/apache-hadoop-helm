@@ -69,10 +69,12 @@ data:
       # Add instance number to start of external port ranges
       EXTERNAL_HTTP_PORT=$(({{ .Values.hdfs.dataNode.externalHTTPPortRangeStart }} + ${HOSTNAME_ARR[4]}))
       EXTERNAL_DATA_PORT=$(({{ .Values.hdfs.dataNode.externalDataPortRangeStart }} + ${HOSTNAME_ARR[4]}))
+      EXTERNAL_IPC_PORT=$((9880 + ${HOSTNAME_ARR[4]}))
 
       # sed command changing REPLACEME in $HADOOP_HOME/etc/hadoop/hdfs-site.xml to actual port numbers
       sed -i "s/EXTERNAL_HTTP_PORT_REPLACEME/${EXTERNAL_HTTP_PORT}/" $HADOOP_HOME/etc/hadoop/hdfs-site.xml
       sed -i "s/EXTERNAL_DATA_PORT_REPLACEME/${EXTERNAL_DATA_PORT}/" $HADOOP_HOME/etc/hadoop/hdfs-site.xml
+      sed -i "s/EXTERNAL_IPC_PORT_REPLACEME/${EXTERNAL_IPC_PORT}/" $HADOOP_HOME/etc/hadoop/hdfs-site.xml
 
       mkdir -p /root/hdfs/datanode
 
@@ -166,12 +168,12 @@ data:
 
       <property>
         <name>dfs.datanode.use.datanode.hostname</name>
-        <value>false</value>
+        <value>true</value>
       </property>
 
       <property>
         <name>dfs.client.use.datanode.hostname</name>
-        <value>false</value>
+        <value>true</value>
       </property>
 
       <property>
@@ -187,6 +189,11 @@ data:
       <property>
         <name>dfs.datanode.address</name>
         <value>0.0.0.0:EXTERNAL_DATA_PORT_REPLACEME</value>
+      </property>
+
+      <property>
+        <name>dfs.datanode.ipc.address</name>
+        <value>0.0.0.0:EXTERNAL_IPC_PORT_REPLACEME</value>
       </property>
 
       <property>
