@@ -46,6 +46,10 @@ spec:
                   app.kubernetes.io/component: hdfs-nn
         {{- end }}
       terminationGracePeriodSeconds: 0
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
       - name: hdfs-nn
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -56,17 +60,25 @@ spec:
         - "-d"
         resources:
 {{ toYaml .Values.hdfs.nameNode.resources | indent 10 }}
+        startupProbe:
+          httpGet:
+            path: /
+            port: 9870
+          initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold }}
         readinessProbe:
           httpGet:
             path: /
             port: 9870
-          initialDelaySeconds: 60
+          initialDelaySeconds: 5
           timeoutSeconds: 2
         livenessProbe:
           httpGet:
             path: /
             port: 9870
-          initialDelaySeconds: 60
+          initialDelaySeconds: 10
           timeoutSeconds: 2
         volumeMounts:
         - name: hadoop-config
@@ -77,29 +89,25 @@ spec:
       - name: hadoop-config
         configMap:
           name: {{ include "hadoop.fullname" . }}
-      {{- if .Values.persistence.nameNode.enabled }}
+      {{- if not .Values.persistence.nameNode.enabled }}
+      - name: dfs
+        emptyDir: {}
+      {{- end }}
+  {{- if .Values.persistence.nameNode.enabled }}
   volumeClaimTemplates:
   - metadata:
       name: dfs
-      labels:
-        app.kubernetes.io/name: {{ include "hadoop.name" . }}
-        helm.sh/chart: {{ include "hadoop.chart" . }}
-        app.kubernetes.io/instance: {{ .Release.Name }}
-        app.kubernetes.io/component: hdfs-nn
     spec:
       accessModes:
-      - {{ .Values.persistence.nameNode.accessMode | quote }}
+        - {{ .Values.persistence.nameNode.accessMode | quote }}
       resources:
         requests:
           storage: {{ .Values.persistence.nameNode.size | quote }}
     {{- if .Values.persistence.nameNode.storageClass }}
-    {{- if (eq "-" .Values.persistence.nameNode.storageClass) }}
+      {{- if (eq "-" .Values.persistence.nameNode.storageClass) }}
       storageClassName: ""
-    {{- else }}
-      storageClassName: "{{ .Values.persistence.nameNode.storageClass }}"
-    {{- end }}
-    {{- end }}
       {{- else }}
-      - name: dfs
-        emptyDir: {}
+      storageClassName: "{{ .Values.persistence.nameNode.storageClass }}"
       {{- end }}
+    {{- end }}
+  {{- end }}

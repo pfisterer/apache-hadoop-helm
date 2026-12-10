@@ -46,6 +46,10 @@ spec:
                   app.kubernetes.io/component: yarn-rm
         {{- end }}
       terminationGracePeriodSeconds: 0
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
       - name: yarn-rm
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -59,15 +63,23 @@ spec:
            - "-d"
         resources:
 {{ toYaml .Values.yarn.resourceManager.resources | indent 10 }}
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8088
+          initialDelaySeconds: {{ .Values.probes.startup.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold }}
         readinessProbe:
           httpGet:
-            path: /ws/v1/cluster/info
+            path: /cluster
             port: 8088
           initialDelaySeconds: 5
           timeoutSeconds: 2
         livenessProbe:
           httpGet:
-            path: /ws/v1/cluster/info
+            path: /cluster
             port: 8088
           initialDelaySeconds: 10
           timeoutSeconds: 2

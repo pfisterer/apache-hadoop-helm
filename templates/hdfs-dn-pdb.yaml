@@ -8,9 +8,9 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/component: hdfs-dn
 spec:
+  minAvailable: {{ .Values.hdfs.dataNode.pdbMinAvailable }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "hadoop.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
       app.kubernetes.io/component: hdfs-dn
-  minAvailable: {{ .Values.hdfs.dataNode.pdbMinAvailable }}
