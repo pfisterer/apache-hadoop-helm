@@ -61,17 +61,21 @@ spec:
         resources:
 {{ toYaml .Values.hdfs.dataNode.resources | indent 10 }}
         readinessProbe:
-          httpGet:
-            path: /
-            port: 9864
+          exec:
+            command:
+              - pgrep
+              - -f
+              - proc_datanode
           initialDelaySeconds: 5
-          timeoutSeconds: 2
+          timeoutSeconds: 5
         livenessProbe:
-          httpGet:
-            path: /
-            port: 9864
+          exec:
+            command:
+              - pgrep
+              - -f
+              - proc_datanode
           initialDelaySeconds: 10
-          timeoutSeconds: 2
+          timeoutSeconds: 5
         volumeMounts:
         - name: hadoop-config
           mountPath: /tmp/hadoop-config
